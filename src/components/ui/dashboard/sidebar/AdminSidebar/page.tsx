@@ -1,0 +1,63 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  User,
+  HelpCircle,
+} from "lucide-react";
+
+export default function AdminSidebar() {
+  const pathname = usePathname();
+
+  const menuItems = [
+    { id: "dashboard", label: "Accueil", icon: LayoutDashboard, link: "/dashboard/Admin" },
+    { id: "athelet", label: "Athlètes", icon: User, link: "/dashboard/Admin/Users" },
+    { id: "Coaches", label: "Coaches", icon: User, link: "/dashboard/Admin/Coaches" },
+    { id: "Sports", label: "Sports", icon: User, link: "/dashboard/Admin/Sports" },
+  ];
+
+  return (
+    <aside className="flex flex-col h-full bg-[#0B0B0E] text-gray-300 shadow-[inset_0_0_20px_rgba(0,0,0,0.6)]">
+      {/* Navigation */}
+      <nav className="flex flex-col flex-grow space-y-3 px-4 pt-8">
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = pathname === item.link;
+
+          return (
+            <Link key={item.id} href={item.link}>
+              <div
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300
+                  ${
+                    isActive
+                      ? "bg-gradient-to-r from-[#68071A] to-[#8A0E25] text-white shadow-lg shadow-[#68071A]/30"
+                      : "hover:bg-white/5 hover:text-white"
+                  }`}
+              >
+                <Icon size={22} className={`${isActive ? "text-white" : "text-gray-400"}`} />
+                <span
+                  className={`font-medium tracking-wide ${
+                    isActive ? "text-white" : "text-gray-400"
+                  }`}
+                >
+                  {item.label}
+                </span>
+              </div>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Help Button */}
+      <div className="px-4 pb-6">
+        <button className="flex items-center w-full gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all duration-300">
+          <HelpCircle size={22} />
+          <span className="font-medium">Aide</span>
+        </button>
+      </div>
+    </aside>
+  );
+}

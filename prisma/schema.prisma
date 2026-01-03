@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Adherent {
+  id_adherent              Int              @id @default(autoincrement())
+  nom                      String           @db.VarChar(100)
+  prenom                   String           @db.VarChar(100)
+  email                    String           @unique @db.VarChar(150)
+  password                 String           @db.VarChar(255)
+  age                      Int
+  gender                   String           @db.VarChar(10)
+  role                     String?          @default("Athlete")
+  next_adherent_inbody_rdv DateTime?        @db.Timestamptz(6)
+  inscription_status       String?          @default("'pending'::text")
+  Adherent_group           Adherent_group[]
+  Adherent_sport           Adherent_sport[]
+  Diet                     Diet[]
+  InBody                   InBody[]
+  Program                  Program[]
+}
+
+model Adherent_sport {
+  id_sport     BigInt
+  id           Int      @id @default(autoincrement())
+  id_adherent  Int
+  nbr_sceances Int?     @default(0)
+  Adherent     Adherent @relation(fields: [id_adherent], references: [id_adherent], onDelete: Cascade)
+  Sport        Sport    @relation(fields: [id_sport], references: [id_sport], onDelete: Cascade)
+}
+
+model Sport {
+  id_sport         BigInt             @id @default(autoincrement())
+  Name             String
+  Adherent_sport   Adherent_sport[]
+  Coach            Coach[]
+  Group            Group[]
+  Sport_coach      Sport_coach[]
+  sport_abonnement sport_abonnement[]
+}
+
+model Diet {
+  id          BigInt    @id @default(autoincrement())
+  id_adherent Int
+  id_food     Int?
+  meal_type   String?   @db.VarChar
+  Date        DateTime? @db.Date
+  Adherent    Adherent  @relation(fields: [id_adherent], references: [id_adherent], onDelete: Cascade)
+  food        Food?     @relation(fields: [id_food], references: [id_food], onDelete: Cascade)
+}
+
+model InBody {
+  id               BigInt    @id @default(autoincrement())
+  id_adherent      Int
+  poids            Float?    @db.Real
+  masse_musculaire Float?    @db.Real
+  masse_grasse     Float?    @db.Real
+  score            Int?
+  date             DateTime? @db.Date
+  time             DateTime? @db.Time(6)
+  id_doctor        BigInt?
+  Adherent         Adherent  @relation(fields: [id_adherent], references: [id_adherent], onDelete: Cascade)
+  Doctors          Doctor?   @relation(fields: [id_doctor], references: [id_doctor], onDelete: Cascade)
+}
+
+model Coach {
+  id_coach    Int           @id @default(autoincrement())
+  nom         String?       @db.VarChar
+  prenom      String?       @db.VarChar
+  email       String?       @db.VarChar
+  age         Int?
+  id_sport    BigInt?
+  Sport       Sport?        @relation(fields: [id_sport], references: [id_sport], onDelete: Cascade)
+  Sport_coach Sport_coach[]
+}
+
+model Sport_coach {
+  id_coaching BigInt  @id @default(autoincrement())
+  id_coach    Int
+  id_sport    BigInt?
+  id_group    BigInt?
+  Coach       Coach   @relation(fields: [id_coach], references: [id_coach], onDelete: Cascade)
+  groupe      Group?  @relation(fields: [id_group], references: [id_group], onDelete: Cascade)
+  Sport       Sport?  @relation(fields: [id_sport], references: [id_sport], onDelete: Cascade)
+}
+
+model Food {
+  id_food  Int     @id(map: "food_pkey") @default(autoincrement())
+  name     String  @db.VarChar(255)
+  calories Int
+  fat      Decimal @db.Decimal(5, 2)
+  carbs    Decimal @db.Decimal(5, 2)
+  protein  Decimal @db.Decimal(5, 2)
+  Diet     Diet[]
+}
+
+model Group {
+  id_group       BigInt           @id(map: "groupe_pkey") @default(autoincrement())
+  group_name     String
+  id_sport       BigInt?
+  nbr_adherent   BigInt?
+  Adherent_group Adherent_group[]
+  Sport          Sport?           @relation(fields: [id_sport], references: [id_sport], onDelete: Cascade, map: "groupe_id_sport_fkey")
+  GroupSession   GroupSession[]
+  Sport_coach    Sport_coach[]
+}
+
+model Doctor {
+  id_doctor BigInt   @id(map: "Doctors_pkey") @default(autoincrement())
+  nom       String
+  prenom    String?
+  email     String?
+  age       Int?     @db.SmallInt
+  InBody    InBody[]
+}
+
+model GroupSession {
+  id            Int       @id(map: "SportSession_pkey") @default(autoincrement())
+  date          DateTime? @db.Date
+  starting_time DateTime? @db.Time(6)
+  ending_time   DateTime? @db.Time(6)
+  id_group      BigInt?
+  Group         Group?    @relation(fields: [id_group], references: [id_group], onDelete: Cascade)
+}
+
+model Adherent_group {
+  id           BigInt   @id @default(autoincrement())
+  id_adherent  Int
+  id_group     BigInt?
+  nbr_sceances Int?     @default(0) @db.SmallInt
+  Adherent     Adherent @relation(fields: [id_adherent], references: [id_adherent], onDelete: Cascade)
+  Group        Group?   @relation(fields: [id_group], references: [id_group], onDelete: Cascade)
+}
+
+model Exercise {
+  id_exercise BigInt    @id @default(autoincrement())
+  nom         String
+  muscle      String?
+  Program     Program[]
+}
+
+model Program {
+  id_program  BigInt    @id @default(autoincrement())
+  id_adherent Int
+  id_exercise BigInt?
+  repitions   Int?
+  sets        Int?
+  Adherent    Adherent  @relation(fields: [id_adherent], references: [id_adherent], onDelete: Cascade)
+  Exercise    Exercise? @relation(fields: [id_exercise], references: [id_exercise], onDelete: Cascade)
+}
+
+model Abonnements {
+  id_abonnement    BigInt             @id @default(autoincrement())
+  price            Float              @db.Real
+  sceances         Int?               @db.SmallInt
+  sport_abonnement sport_abonnement[]
+}
+
+model sport_abonnement {
+  id            BigInt      @id @default(autoincrement())
+  id_abonnement BigInt
+  id_sport      BigInt?
+  Abonnements   Abonnements @relation(fields: [id_abonnement], references: [id_abonnement], onDelete: Cascade)
+  Sport         Sport?      @relation(fields: [id_sport], references: [id_sport], onDelete: Cascade)
+}
